@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create four random PRs and register a native stack in ktravers/bugs.
+"""Create four random PRs and register a native stack in specified REPO.
 
 Requires Python 3.9+, git, and gh authenticated to github.com, plus a configured
 Git commit identity. Run with: python3 create_stack.py
@@ -19,7 +19,9 @@ from pathlib import Path
 
 
 HOST = "github.com"
-REPO = "ktravers/bugs"
+REPO_OWNER = "ktravers"
+REPO_NAME = "bugs"
+REPO = f"{REPO_OWNER}/{REPO_NAME}"
 TARGET = f"{HOST}/{REPO}"
 API = f"repos/{REPO}"
 WORDS = ("amber", "badger", "comet", "dapper", "fern", "glowing",
@@ -78,7 +80,7 @@ def snapshot(layers, base):
     )
     response = api(
         "graphql", "-f",
-        f'query=query {{ repository(owner: "ktravers", name: "bugs") {{ {selections} }} }}',
+        f'query=query {{ repository(owner: \"{REPO_OWNER}\", name: \"{REPO_NAME}\") {{ {selections} }} }}',
     )
     check(not response.get("errors"), f"PR query failed: {response.get('errors')}")
     repository = response["data"]["repository"]
@@ -162,7 +164,7 @@ def create_stack(layers):
                 "--title", phrase().capitalize(), "--body", body, cwd=checkout,
             )
             match = re.fullmatch(
-                r"https://github\.com/ktravers/bugs/pull/([1-9][0-9]*)", url
+                rf"https://github\.com/{re.escape(REPO)}/pull/([1-9][0-9]*)", url
             )
             check(match is not None, f"Unexpected PR URL: {url!r}")
             layers.append({
