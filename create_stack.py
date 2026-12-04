@@ -140,7 +140,7 @@ def create_stack(layers):
         run("git", "var", "GIT_COMMITTER_IDENT", cwd=checkout)
 
         parent = base
-        for index in range(1, {STACK_SIZE + 1}):
+        for index in range(1, STACK_SIZE + 1):
             branch = validate_ref(f"{prefix}/{index}")
             run("git", "switch", "--create", branch, cwd=checkout)
             relative = Path("stack-samples") / prefix / f"layer-{index}.txt"
@@ -156,7 +156,7 @@ def create_stack(layers):
             run("git", "push", f"--force-with-lease=refs/heads/{branch}:",
                 "--", "origin", f"HEAD:refs/heads/{branch}", cwd=checkout)
             body = (
-                f"Random sample layer {index} of 4.\n\n"
+                f"Random sample layer {index} of {STACK_SIZE}.\n\n"
                 f"Adds `{relative}` with randomly generated text.\n\n"
                 f"Depends on `{parent}`; ultimate base: `{base}`."
             )
