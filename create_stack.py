@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create four random PRs and register a native stack in specified REPO.
+"""Create a native stack of pull requests in given REPO with given STACK_SIZE.
 
 Requires Python 3.9+, git, and gh authenticated to github.com, plus a configured
 Git commit identity. Run with: python3 create_stack.py
@@ -24,8 +24,10 @@ REPO_NAME = "bugs"
 REPO = f"{REPO_OWNER}/{REPO_NAME}"
 TARGET = f"{HOST}/{REPO}"
 API = f"repos/{REPO}"
-WORDS = ("amber", "badger", "comet", "dapper", "fern", "glowing",
-         "harbor", "juniper", "mellow", "otter", "paper", "violet")
+STACK_SIZE = 4
+WORDS = ("amber", "badger", "comet", "dapper", "emo", "fern", "glowing",
+         "harbor", "ice cream", "juniper", "mellow", "otter", "pancakes",
+         "quick", "rocket", "squirrel", "test", "violet", "whimsical")
 
 
 def run(*args, cwd=None):
@@ -138,7 +140,7 @@ def create_stack(layers):
         run("git", "var", "GIT_COMMITTER_IDENT", cwd=checkout)
 
         parent = base
-        for index in range(1, 5):
+        for index in range(1, STACK_SIZE + 1):
             branch = validate_ref(f"{prefix}/{index}")
             run("git", "switch", "--create", branch, cwd=checkout)
             relative = Path("stack-samples") / prefix / f"layer-{index}.txt"
@@ -154,7 +156,7 @@ def create_stack(layers):
             run("git", "push", f"--force-with-lease=refs/heads/{branch}:",
                 "--", "origin", f"HEAD:refs/heads/{branch}", cwd=checkout)
             body = (
-                f"Random sample layer {index} of 4.\n\n"
+                f"Random sample layer {index} of {STACK_SIZE}.\n\n"
                 f"Adds `{relative}` with randomly generated text.\n\n"
                 f"Depends on `{parent}`; ultimate base: `{base}`."
             )
